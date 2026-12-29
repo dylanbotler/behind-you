@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind You</title><meta name="description" content="A free knitting pattern for a cowl. A fox is creeping up on some geese.">
+<meta property="og:title" content="Behind You"><meta property="og:description" content="A free knitting pattern for a cowl. A fox is creeping up on some geese."><meta property="og:image" content="https://dylanbotler.com/behind-you/card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l7 7h10l7-7v14L16 29 4 18z' fill='%23dd6b20'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Podkova; font-weight: 400 800; src: url(fonts/Podkova.ttf); font-display: swap }
+* { box-sizing: border-box }
+body { margin: 0; background: #dfe8ef; color: #1b2d4b; font: 400 1.15rem/1.5 Podkova, Rockwell, serif }
+main { max-width: 62rem; margin: 0 auto; padding: 1.6rem 1.2rem 4rem }
+h1 { font-size: clamp(3rem, 11vw, 6rem); line-height: .95; margin: 0; font-weight: 700; text-align: center }
+.lede { text-align: center; font-size: 1.35rem; margin: .6rem 0 0 }
+#cowl { display: block; width: min(100%, 42rem, 74vh); aspect-ratio: 1; margin: 1rem auto .4rem; cursor: grab; touch-action: pan-y }
+#cowl:active { cursor: grabbing }
+.turn { display: flex; flex-wrap: wrap; gap: .6rem 2rem; justify-content: center; align-items: center }
+.turn label { display: flex; gap: .7rem; align-items: center; min-height: 44px }
+input { accent-color: #1b2d4b } input[type=range] { width: min(18rem, 52vw); height: 2rem } input[type=checkbox] { width: 1.4rem; height: 1.4rem }
+.get { text-align: center; margin: 2.2rem 0 0 }
+a { color: inherit; text-underline-offset: .15em } .get a { display: inline-block; background: #1b2d4b; color: #fff; padding: .6rem 1.2rem; margin: .3rem; text-decoration: none; font-weight: 700 }
+a:focus-visible, input:focus-visible { outline: 3px solid #b9500c; outline-offset: 3px } .get a:hover { background: #a34a10 }
+section { max-width: 40rem; margin: 3rem auto 0 } h2 { font-size: 1.7rem; line-height: 1.15; margin: 2.2rem 0 .5rem } p { margin: 0 0 1rem }
+dl { margin: 0 } dt { font-weight: 700 } dd { margin: 0 0 .8rem } ol { padding-left: 1.4rem } li { margin-bottom: .6rem }
+#flat { width: 100%; display: block; margin-top: 3rem }
+</style></head><body><main>
+<h1>Behind You</h1><p class="lede">A cowl to knit. A fox is creeping up on some geese.</p>
+<canvas id="cowl" width="1300" height="1300" role="img" aria-label="A dark blue knitted cowl with cream animals on it. A fox is creeping up behind a goose."></canvas>
+<div class="turn"><label>Turn it <input id="turn" type="range" min="0" max="143" value="2" aria-valuetext="The fox, behind the last goose"></label>
+<label><input id="orange" type="checkbox"> Orange fox</label></div>
+<p class="get"><a href="behind-you-a4.pdf">Pattern, A4 PDF</a> <a href="behind-you-letter.pdf">Pattern, US Letter PDF</a></p>
+<section><p>{{honest}} If you do make one, I’d love to <a href="https://github.com/dylanbotler/behind-you/issues">hear how it went</a>.</p>
+<h2>What you need</h2>{{facts}}<h2>Knitting it</h2><p>The two charts are in the PDF.</p>{{steps}}{{tips}}</section>
+<canvas id="flat" role="img" aria-label="The whole round laid flat: three geese walk to the right, then a front goose with the fox’s tail in its beak, then the fox."></canvas>
+<section><p>Free to knit, share, change and sell. The <a href="https://github.com/dylanbotler/behind-you">drawing, charts and code</a> are on GitHub.</p></section>
+</main><script>
+{{data}}
+const $ = id => document.getElementById(id), box = $('cowl'), turn = $('turn'), flat = $('flat')
+let cloth, facing = 2, queued = false
+const words = f => f < 14 || f >= 134 ? 'The fox, behind the last goose' : f < 74 ? 'The geese, walking in a line' : f < 116 ? 'The front goose, with the fox’s tail in its beak' : 'The fox, with a goose holding its tail'
+function draw() { queued = false; loop(box, cloth, facing, box.width / box.clientWidth / (window.devicePixelRatio || 1))
+  const f = ((Math.round(facing) % 144) + 144) % 144; turn.value = f; turn.setAttribute('aria-valuetext', words(f)); box.setAttribute('aria-label', 'A dark blue knitted cowl. Facing you: ' + words(f)) }
+const later = () => { if (!queued) { queued = true; requestAnimationFrame(draw) } }
+function dress() { cloth = knit(rows, $('orange').checked); flat.width = cloth.width; flat.height = cloth.height; flat.getContext('2d').drawImage(cloth, 0, 0); later() }
+turn.oninput = () => { facing = +turn.value; later() }
+$('orange').onchange = dress
+let from = null
+box.onpointerdown = e => { from = [e.clientX, facing]; box.setPointerCapture(e.pointerId) }
+box.onpointermove = e => { if (from) { facing = from[1] - (e.clientX - from[0]) / (box.clientWidth * .49 * ROUND) * 144; later() } }
+box.onpointerup = box.onpointercancel = () => { from = null }
+addEventListener('resize', later)
+dress()
+</script></body></html>

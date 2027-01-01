@@ -22,10 +22,12 @@ const all = rows.join(''), n = re => (all.match(re) || []).length
 const fox = n(/f/g), beak = n(/b/g), cream = n(/[^.]/g), ST = 10 / 24
 const longest = Math.max(...rows.flatMap(r => (r + r).replace(/[fb]/g, '#').match(/\.+|#+/g).filter(s => s.length < W).map(s => s.length)))
 const mixed = rows.filter(r => /\./.test(r) && /[^.]/.test(r))
-const night = ((W * (H + 18) - cream) * 3 * ST + mixed.join('').replace(/\./g, '').length * ST * 1.1) / 100
-const snow = (cream * 3 * ST + mixed.join('').replace(/[^.]/g, '').length * ST * 1.1) / 100
+// Yarn in one stitch, in stitch widths. Measured plain knitting takes 4 to 5 (kw in Sakthivel and Anbumani, JTATM 7(3), 2012, fig. 6).
+const LOOP = 4.5
+const night = ((W * (H + 18) - cream) * LOOP * ST + mixed.join('').replace(/\./g, '').length * ST * 1.1) / 100
+const snow = (cream * LOOP * ST + mixed.join('').replace(/[^.]/g, '').length * ST * 1.1) / 100
 const up = m => Math.ceil(m * 1.35 / 10) * 10
-const nums = { fox, beak, cream, longest, night: Math.round(night), snow: Math.round(snow), buyNight: up(night), buySnow: up(snow), orange: Math.ceil(fox * 3 * ST * 1.35 / 100) }
+const nums = { fox, beak, cream, longest, night: Math.round(night), snow: Math.round(snow), buyNight: up(night), buySnow: up(snow), orange: Math.ceil(fox * LOOP * ST * 1.35 / 100) }
 console.log(nums)
 
 const facts = `<dl>
